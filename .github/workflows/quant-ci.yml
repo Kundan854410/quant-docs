@@ -1,0 +1,100 @@
+name: QuantDocs Suite CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev, "feat/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quantdocs-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  governance-and-license-guard:
+    name: Governance, Manifest & Permissive License Guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required QuantOS governance files exist
+        run: |
+          for f in LICENSE NOTICES.txt README.md REPO_MANIFEST.json .env.quantrinity.example examples/index.html; do
+            test -f "$f" || { echo "::error::Missing required file: $f"; exit 1; }
+          done
+
+      - name: Verify Apache-2.0 LICENSE and upstream Univer attribution
+        run: |
+          grep -q "Apache License" LICENSE
+          grep -q "Version 2.0" LICENSE
+          grep -q "dream-num/univer" NOTICES.txt
+          grep -q "WordCraft" NOTICES.txt
+          grep -q "GridCraft" NOTICES.txt
+          grep -q "DeckCraft" NOTICES.txt
+          grep -q "PdfCraft" NOTICES.txt
+
+      - name: Validate REPO_MANIFEST.json and .env.quantrinity.example
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const manifest = JSON.parse(fs.readFileSync("REPO_MANIFEST.json", "utf8"));
+            if (manifest.name !== "quant-docs") {
+              throw new Error(`Expected name === "quant-docs", got ${manifest.name}`);
+            }
+            if (manifest.license !== "Apache-2.0") {
+              throw new Error(`Expected Apache-2.0 license, got ${manifest.license}`);
+            }
+            if (manifest.ports?.web !== 3025) {
+              throw new Error(`Expected ports.web === 3025, got ${manifest.ports?.web}`);
+            }
+            const requiredDomains = ["docs.quantrinity.in", "sheets.quantrinity.in", "slides.quantrinity.in"];
+            for (const d of requiredDomains) {
+              if (!Array.isArray(manifest.domains) || !manifest.domains.includes(d)) {
+                throw new Error(`Missing domain ${d} in REPO_MANIFEST.json`);
+              }
+            }
+            if (!manifest.upstreams?.some((u) => u.repo === "dream-num/univer" && u.license === "Apache-2.0")) {
+              throw new Error("Missing dream-num/univer Apache-2.0 upstream entry");
+            }
+            console.log("REPO_MANIFEST.json validated:", manifest.name, manifest.ports, manifest.domains);
+          '
+          grep -q "^QUANTID_ISSUER=https://id.quantmail.in/oidc" .env.quantrinity.example
+          grep -q "^QUANTDRIVE_URL=https://drive.quantrinity.in" .env.quantrinity.example
+          grep -q "^QUANTI_AI_URL=https://ai.quantrinity.in/v1" .env.quantrinity.example
+
+      - name: Verify top-level demo HTML branding and forbid EE/GPL suite dependencies
+        run: |
+          grep -q "<title>QuantDocs Suite Workbench</title>" examples/index.html
+          if grep -qiE "(@affine/|@blocknote/|affine-ee|blocknote-gpl)" package.json examples/package.json pnpm-workspace.yaml; then
+            echo "::error::Forbidden AFFiNE EE or BlockNote GPL reference detected"
+            exit 1
+          fi
+
+  verify-workbench:
+    name: Examples Unit Tests & Typecheck
+    runs-on: ubuntu-latest
+    needs: governance-and-license-guard
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@24.22.1
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck examples
+        run: pnpm --filter univer-examples typecheck
+
+      - name: Run examples tests
+        run: pnpm --filter univer-examples test

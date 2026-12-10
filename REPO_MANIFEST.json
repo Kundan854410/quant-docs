@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "quant-docs",
+  "displayName": "QuantDocs Suite",
+  "role": "QuantDocs Suite — Quantrinity's Sovereign Office Suite (QuantDocs, QuantSheets, QuantSlides; strictly permissive Apache-2.0 fork of dream-num/univer with progressive ArtCraft Rust/WASM engine bridge)",
+  "suite": "QuantDocs",
+  "owner": "Quantrinity",
+  "standalone": true,
+  "defaultBranch": "dev",
+  "license": "Apache-2.0",
+  "licensePolicy": {
+    "strictlyPermissive": true,
+    "allowed": [
+      "Apache-2.0",
+      "MIT",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "ISC"
+    ],
+    "forbidden": [
+      "AGPL",
+      "GPL",
+      "LGPL",
+      "SSPL",
+      "BSL",
+      "AFFiNE-EE",
+      "BlockNote-GPL"
+    ]
+  },
+  "apps": [
+    {
+      "name": "QuantDocs",
+      "domain": "docs.quantrinity.in",
+      "engineBridge": "WordCraft"
+    },
+    {
+      "name": "QuantSheets",
+      "domain": "sheets.quantrinity.in",
+      "engineBridge": "GridCraft"
+    },
+    {
+      "name": "QuantSlides",
+      "domain": "slides.quantrinity.in",
+      "engineBridge": "DeckCraft"
+    }
+  ],
+  "domains": [
+    "docs.quantrinity.in",
+    "sheets.quantrinity.in",
+    "slides.quantrinity.in"
+  ],
+  "ports": {
+    "web": 3025
+  },
+  "stack": {
+    "language": "TypeScript",
+    "packageManager": "pnpm",
+    "node": ">=22.18",
+    "wasmBridge": [
+      "WordCraft",
+      "GridCraft",
+      "DeckCraft",
+      "PdfCraft"
+    ]
+  },
+  "boundaries": {
+    "identity": "quant-mail/QuantID OIDC (https://id.quantmail.in/oidc)",
+    "objectStorage": "QuantDrive (https://drive.quantrinity.in)",
+    "aiGateway": "Quanti AI (https://ai.quantrinity.in/v1)"
+  },
+  "integrations": {
+    "quantId": "QUANTID_ISSUER",
+    "quantDrive": "QUANTDRIVE_URL",
+    "quantiAi": "QUANTI_AI_URL"
+  },
+  "envExample": ".env.quantrinity.example",
+  "notices": "NOTICES.txt",
+  "upstreams": [
+    {
+      "repo": "dream-num/univer",
+      "license": "Apache-2.0",
+      "pattern": "soft-fork",
+      "baseCommit": "c88aaec"
+    }
+  ]
+}

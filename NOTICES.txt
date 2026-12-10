@@ -1,0 +1,39 @@
+QuantDocs Suite (quantrinitylab/quant-docs) — Third-Party Notices
+==================================================================
+
+Copyright 2026 Quantrinity Labs
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+QuantDocs Suite strictly adheres to the QuantOS Permissive License Policy
+(Apache-2.0 / MIT / BSD / ISC only). Zero AFFiNE EE, BlockNote GPL, or AGPL
+dependencies are linked, vendored, or shipped in this repository.
+
+Upstream Attribution
+--------------------
+1. Univer (dream-num/univer)
+   - Copyright DreamNum Co., Ltd. and the Univer contributors
+   - License: Apache License, Version 2.0 (Apache-2.0)
+   - Repository: https://github.com/dream-num/univer
+   - Core `@univerjs/*` workspace packages, rendering engines, formula engine,
+     command system, and Facade APIs are preserved under Apache-2.0.
+
+Progressive Rust / WebAssembly Engine Bridge
+--------------------------------------------
+QuantDocs Suite includes planned and progressive integration bridges to the
+permissively licensed ArtCraft Rust/WASM document engines (MIT OR Apache-2.0):
+- WordCraft — rich document layout, pagination, and DOCX/ODT/PDF export bridge (QuantDocs)
+- GridCraft — high-throughput columnar calculation and XLSX/CSV bridge (QuantSheets)
+- DeckCraft — slide composition, vector transitions, and PPTX bridge (QuantSlides)
+- PdfCraft — native/WASM PDF rendering, annotation, and export bridge
+
+Quantrinity Modifications
+-------------------------
+- Rebranded top-level product documentation, demo workbench HTML metadata, and
+  QuantOS governance manifests for QuantDocs Suite:
+  - QuantDocs (`docs.quantrinity.in`)
+  - QuantSheets (`sheets.quantrinity.in`)
+  - QuantSlides (`slides.quantrinity.in`)
+- Added `REPO_MANIFEST.json`, `.env.quantrinity.example`, and
+  `.github/workflows/quant-ci.yml` for QuantID OIDC, QuantDrive storage, and
+  Quanti AI gateway integration.
+- Core Univer TypeScript engine packages remain intact under Apache-2.0.
